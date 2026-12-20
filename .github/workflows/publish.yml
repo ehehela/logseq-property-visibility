@@ -1,0 +1,42 @@
+name: Publish plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Package plugin
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          $expectedTag = "v$($package.version)"
+          if ($env:GITHUB_REF_NAME -cne $expectedTag) {
+            throw "Tag $env:GITHUB_REF_NAME does not match package version $expectedTag."
+          }
+
+          $archive = "$($package.name)-$expectedTag.zip"
+          Compress-Archive -LiteralPath package.json,index.html,index.js,icon.png,LICENSE.md,README.md,README.zh-CN.md,demo.gif -DestinationPath $archive
+          "PLUGIN_ARCHIVE=$archive" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" "$PLUGIN_ARCHIVE" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$PLUGIN_ARCHIVE" --verify-tag --generate-notes
+          fi

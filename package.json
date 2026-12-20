@@ -4,6 +4,7 @@
   "main": "index.html",
   "description": "Show, hide, or reveal selected properties on hover in Logseq DB.",
   "license": "MIT",
+  "effect": true,
   "logseq": {
     "id": "logseq-property-visibility",
     "title": "Property Visibility",
