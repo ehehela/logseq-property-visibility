@@ -19,6 +19,10 @@
 
 需要观察测试时，在启动命令中加 `-ShowWindow`。
 
+## 重新录制功能演示
+
+只在隔离 Logseq 会话中录制演示。操作步骤见 [scripts/README.md](scripts/README.md)。
+
 ## 提交消息
 
 使用约定式提交（Conventional Commits）。标题采用 `<type>: <description>`，需要注明范围时使用 `<type>(<scope>): <description>`。例如 `test: migrate regression tests to the shared Logseq environment`。

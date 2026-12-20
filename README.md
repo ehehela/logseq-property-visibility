@@ -1,5 +1,7 @@
 # Property Visibility for Logseq DB
 
+![Property Visibility showing, hiding, and revealing two properties on the same node](demo.gif)
+
 Configure property display names under **Settings → Plugin Settings → Property Visibility**. Enter one name per line, for example:
 
 ```text
