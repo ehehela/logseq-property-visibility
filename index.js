@@ -42,9 +42,22 @@ const styles = `
     font-weight: bold;
     color: var(--ls-secondary-text-color, currentColor);
   }
+  html[data-pv-mode="hover"] {
+    --pv-popup-radius: max(0px, calc(var(--radius, 0.5rem) - 2px));
+  }
+  .pv-popup-shadow:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    border-radius: var(--pv-popup-radius);
+    background: transparent;
+    pointer-events: none;
+  }
+  .pv-popup-shadow::backdrop { pointer-events: none; }
   html[data-pv-mode="hover"] ${eligibleRow}[data-pv-match]:popover-open {
     --pv-popup-padding: calc(var(--spacing, 0.25rem) * 2);
-    --pv-popup-radius: max(0px, calc(var(--radius, 0.5rem) - 2px));
     position: fixed;
     inset: var(--pv-top, 0) auto auto var(--pv-left, 0);
     margin: 0;
@@ -133,9 +146,10 @@ async function main() {
   const events = new top.AbortController();
   const options = { signal: events.signal };
   let names = new Set();
-  let modeIndex = 0;
+  let modeIndex = Math.max(0, modes.findIndex(mode => mode.id === logseq.settings?.visibilityMode));
   let activeNode;
   let openRows = [];
+  let popupShadow;
   let closeTimer;
 
   function closePopup() {
@@ -148,6 +162,8 @@ async function main() {
         row.style.removeProperty(name);
       }
     }
+    popupShadow?.remove();
+    popupShadow = undefined;
     activeNode = undefined;
     openRows = [];
   }
@@ -176,6 +192,7 @@ async function main() {
     closePopup();
     modeIndex = (modeIndex + 1) % modes.length;
     renderButton();
+    logseq.updateSettings({ visibilityMode: modes[modeIndex].id });
   }
 
   function showPopup(owner, rows) {
@@ -190,6 +207,13 @@ async function main() {
 
     activeNode = owner;
     openRows = rows;
+    // Add the shadow before the rows so that it sits behind their shared frame.
+    popupShadow = doc.createElement('div');
+    popupShadow.className = 'pv-popup-shadow shadow-md';
+    popupShadow.setAttribute('popover', 'manual');
+    popupShadow.setAttribute('aria-hidden', 'true');
+    doc.body.append(popupShadow);
+    popupShadow.showPopover();
     // Join the painted edges while keeping each native row in its original DOM position.
     if (rows.length > 1) {
       for (const row of rows) row.setAttribute('data-pv-group-edge', 'middle');
@@ -210,6 +234,7 @@ async function main() {
     const preferred = below + stackHeight > top.innerHeight - 8 && above >= 8 ? above : below;
     let y = Math.max(8, Math.min(preferred, top.innerHeight - 8 - stackHeight));
     const x = Math.max(left, Math.min(anchor.left, right - width));
+    Object.assign(popupShadow.style, { top: y + 'px', left: x + 'px', width: width + 'px', height: stackHeight + 'px' });
     for (const row of rows) {
       row.style.setProperty('--pv-top', y + 'px');
       row.style.setProperty('--pv-left', x + 'px');
@@ -252,7 +277,9 @@ async function main() {
   logseq.provideModel({ cycle });
   updateNames(logseq.settings);
   renderButton();
-  const stopSettings = logseq.onSettingsChanged(updateNames);
+  const stopSettings = logseq.onSettingsChanged((next, previous) => {
+    if (next?.[setting] !== previous?.[setting]) updateNames(next);
+  });
 
   doc.addEventListener('pointerover', trackPointer, options);
   doc.addEventListener('pointerout', event => {
