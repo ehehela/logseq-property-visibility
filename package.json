@@ -1,6 +1,6 @@
 {
   "name": "logseq-property-visibility",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "index.html",
   "description": "Show, hide, or reveal selected properties on hover in Logseq DB.",
   "license": "MIT",
