@@ -9,7 +9,6 @@
     "id": "logseq-property-visibility",
     "title": "Property Visibility",
     "icon": "./icon.png",
-    "supportsDB": true,
-    "supportsDBOnly": true
+    "unsupportedGraphType": "file"
   }
 }
