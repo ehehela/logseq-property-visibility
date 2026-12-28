@@ -33,6 +33,12 @@ const styles = `
   html:is([data-pv-mode="hide"], [data-pv-mode="hover"]) ${eligibleRow}[data-pv-match]:not(:popover-open) {
     display: none;
   }
+  /* Keep the popup anchor, but collapse theme styling when no inline rows remain. */
+  html:is([data-pv-mode="hide"], [data-pv-mode="hover"]) ${outliner} ${node}
+    > .ls-block-content-indent > .ls-block-properties:has(> .properties-panel > * > .property-panel-row[data-pv-match]):not(:has(> .properties-panel > * > .property-panel-row:not([data-pv-match]))) {
+    background: none;
+    padding: 0;
+  }
   html:is([data-pv-mode="hide"], [data-pv-mode="hover"]) ${outliner} ${node}:has(${ownRow}[data-pv-match]) > .block-main-container::after {
     content: ".";
     flex: none;
