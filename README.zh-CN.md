@@ -1,6 +1,8 @@
-# Property Visibility（Logseq DB）
+# Property Visibility：隐藏 Logseq DB 属性
 
 [English](README.md)
+
+Property Visibility 是一款 Logseq DB 插件，可以显示或隐藏选定的属性，也可以在鼠标悬停时显示属性，让界面更简洁，同时方便随时查看属性。
 
 ![Property Visibility 在同一个节点上显示、隐藏两项属性，并在悬停时将它们弹出](demo.gif)
 

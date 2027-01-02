@@ -1,6 +1,8 @@
-# Property Visibility for Logseq DB
+# Property Visibility: Hide Properties in Logseq DB
 
 [简体中文](README.zh-CN.md)
+
+Property Visibility is a Logseq DB plugin that lets you show or hide selected properties, or reveal them on hover. It helps reduce visual clutter while keeping properties accessible when you need them.
 
 ![Property Visibility showing, hiding, and revealing two properties on the same node](demo.gif)
 
